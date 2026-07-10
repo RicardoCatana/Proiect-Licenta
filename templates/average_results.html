@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Rezultate medii benchmark</h2>
+    <p class="page-description">
+        Această pagină afișează valorile medii obținute în urma rulărilor pentru
+        experimentul selectat. Tabelul este util pentru observarea performanței generale
+        a fiecărei combinații de librărie, algoritm, operație și dimensiune a fișierului test.
+    </p>
+
+    <div class="info-box">
+        <p><strong>Fișier test</strong> arată fișierul de intrare folosit în cadrul testului.</p>
+        <p><strong>Dimensiune fișier (bytes)</strong> arată mărimea fișierului procesat în cadrul testului.</p>
+        <p><strong>Timp mediu (ms)</strong> reprezintă media timpilor de execuție obținuți la rulări repetate.</p>
+        <p><strong>Memorie medie (MiB)</strong> indică vârful mediu al memoriei suplimentare utilizate în timpul execuției.</p>
+        <p><strong>Throughput mediu (MB/s)</strong> arată viteza medie de procesare; valori mai mari indică o procesare mai rapidă.</p>
+    </div>
+
+    {% set reset_endpoint = 'average_results' %}
+    {% include "_results_filters.html" %}
+
+    {% if results %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Librărie</th>
+                        <th>Categorie</th>
+                        <th>Algoritm</th>
+                        <th>Operație</th>
+                        <th>Fișier test</th>
+                        <th>Dimensiune fișier (bytes)</th>
+                        <th>Timp mediu (ms)</th>
+                        <th>Memorie medie (MiB)</th>
+                        <th>Throughput mediu (MB/s)</th>
+                        <th>Număr de rulări</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td>{{ row.library }}</td>
+                        <td>{{ row.category }}</td>
+                        <td>{{ row.algorithm }}</td>
+                        <td>{{ row.operation }}</td>
+                        <td>{{ row.input_file_name }}</td>
+                        <td>{{ row.input_file_size }}</td>
+                        <td>{{ row.mean_time_ms }}</td>
+                        <td>{{ "%.2f"|format(row.mean_memory_kb / 1024) }}</td>
+                        <td>{{ row.mean_throughput_mb_s if row.mean_throughput_mb_s is not none else '-' }}</td>
+                        <td>{{ row.runs }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-message">
+            Nu există rezultate pentru filtrele selectate.
+        </p>
+    {% endif %}
+{% endblock %}

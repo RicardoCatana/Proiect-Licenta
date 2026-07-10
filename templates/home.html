@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Pagina principală</h2>
+    <p class="page-description">
+        Aplicația a fost realizată pentru analiza și evaluarea performanțelor unor biblioteci și
+        implementări criptografice. În cadrul ei pot fi rulate benchmark-uri pentru mai multe tipuri
+        de operații, iar în paralel pot fi testate funcționalități practice de criptare și decriptare
+        pentru mesaje și fișiere.
+    </p>
+
+    <div class="info-box">
+        <p>
+            Rezultatele unui experiment pot fi urmărite în paginile de rezultate medii, clasament și
+            stabilitate. În același timp, pagina bibliotecilor reunește observațiile și concluziile
+            desprinse din implementarea și evaluarea fiecărei soluții incluse în proiect.
+        </p>
+    </div>
+
+    <h2>Rulează experiment</h2>
+
+    {% if success %}
+        <div class="info-box">
+            <p><strong>Experimentul a fost rulat cu succes.</strong></p>
+        </div>
+    {% endif %}
+
+    <form method="post" class="run-form">
+        <div>
+            <label for="input_file_size"><strong>Dimensiune fișier test:</strong></label>
+            <select name="input_file_size" id="input_file_size">
+                <option value="all" {% if selected_input_file_size == "all" %}selected{% endif %}>Toate</option>
+                <option value="1mb" {% if selected_input_file_size == "1mb" %}selected{% endif %}>1 MB</option>
+                <option value="4mb" {% if selected_input_file_size == "4mb" %}selected{% endif %}>4 MB</option>
+                <option value="16mb" {% if selected_input_file_size == "16mb" %}selected{% endif %}>16 MB</option>
+                <option value="32mb" {% if selected_input_file_size == "32mb" %}selected{% endif %}>32 MB</option>
+                <option value="64mb" {% if selected_input_file_size == "64mb" %}selected{% endif %}>64 MB</option>
+                <option value="128mb" {% if selected_input_file_size == "128mb" %}selected{% endif %}>128 MB</option>
+            </select>
+        </div>
+
+        <div>
+            <label for="repeats"><strong>Repetări:</strong></label>
+            <select name="repeats" id="repeats">
+                <option value="1" {% if selected_repeats == 1 %}selected{% endif %}>1</option>
+                <option value="5" {% if selected_repeats == 5 %}selected{% endif %}>5</option>
+                <option value="10" {% if selected_repeats == 10 %}selected{% endif %}>10</option>
+                <option value="25" {% if selected_repeats == 25 %}selected{% endif %}>25</option>
+                <option value="50" {% if selected_repeats == 50 %}selected{% endif %}>50</option>
+            </select>
+        </div>
+
+        <button type="submit">Rulează</button>
+    </form>
+
+    {% if current_experiment %}
+        <h3>Experiment selectat</h3>
+
+        <div class="info-box">
+            <p><strong>ID:</strong> {{ current_experiment.id }}</p>
+            <p><strong>Selecție fișiere:</strong> {{ current_experiment.environment.benchmark_config.input_selection_label if current_experiment.environment and current_experiment.environment.benchmark_config else current_experiment.input_selection }}</p>
+            <p><strong>Repetări:</strong> {{ current_experiment.repeats }}</p>
+            <p><strong>Data rulării:</strong> {{ current_experiment.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+        </div>
+
+        {% if current_experiment.environment %}
+            <h3>Informații despre mediul de testare</h3>
+
+            <div class="library-algorithms">
+                <div class="algorithm-card">
+                    <h4>Platformă</h4>
+                    <p><strong>Python:</strong> {{ current_experiment.environment.python_version }}</p>
+                    <p><strong>Implementare:</strong> {{ current_experiment.environment.python_implementation }}</p>
+                    <p><strong>Sistem:</strong> {{ current_experiment.environment.platform_system }}</p>
+                    <p><strong>Release:</strong> {{ current_experiment.environment.platform_release }}</p>
+                    <p><strong>Arhitectură:</strong> {{ current_experiment.environment.machine_arch }}</p>
+                    <p><strong>Procesor:</strong> {{ current_experiment.environment.processor }}</p>
+                    <p><strong>CPU count:</strong> {{ current_experiment.environment.cpu_count }}</p>
+                </div>
+
+                <div class="algorithm-card">
+                    <h4>Biblioteci și configurare</h4>
+                    <p><strong>OpenSSL:</strong> {{ current_experiment.environment.openssl_version }}</p>
+
+                    {% if current_experiment.environment.package_versions %}
+                        <p><strong>cryptography:</strong> {{ current_experiment.environment.package_versions.cryptography }}</p>
+                        <p><strong>pycryptodome:</strong> {{ current_experiment.environment.package_versions.pycryptodome }}</p>
+                        <p><strong>PyNaCl:</strong> {{ current_experiment.environment.package_versions.pynacl }}</p>
+                    {% endif %}
+
+                    {% if current_experiment.environment.benchmark_config %}
+                        <p><strong>Selecție:</strong> {{ current_experiment.environment.benchmark_config.input_selection_label }}</p>
+                        <p><strong>Repetări:</strong> {{ current_experiment.environment.benchmark_config.repeats }}</p>
+                        <p><strong>Warm-up runs:</strong> {{ current_experiment.environment.benchmark_config.warmup_runs }}</p>
+                        <p><strong>Ordine biblioteci:</strong> {{ current_experiment.environment.benchmark_config.library_order_strategy }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if current_experiment.environment.benchmark_config and current_experiment.environment.benchmark_config.input_files %}
+                <h3>Fișiere de intrare folosite</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Fișier</th>
+                                <th>Dimensiune (bytes)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for input_file in current_experiment.environment.benchmark_config.input_files %}
+                            <tr>
+                                <td>{{ input_file.name }}</td>
+                                <td>{{ input_file.size_bytes }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endif %}
+        {% endif %}
+    {% else %}
+        <p class="empty-message">
+            Nu există încă experimente salvate în baza de date.
+        </p>
+    {% endif %}
+{% endblock %}

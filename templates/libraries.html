@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Biblioteci criptografice</h2>
+    <p class="page-description">
+        În această pagină sunt prezentate bibliotecile criptografice utilizate în proiect,
+        împreună cu algoritmii implementați și concluziile desprinse din analiza lor.
+        Conținutul de aici completează paginile de rezultate medii și clasament.
+    </p>
+
+    <div class="library-switcher">
+        {% for option in library_options %}
+            <a
+                href="{{ url_for('libraries', experiment_id=current_experiment_id, library=option.key) if current_experiment_id else url_for('libraries', library=option.key) }}"
+                class="library-tab {% if selected_library_key == option.key %}active{% endif %}">
+                {{ option.display_name }}
+            </a>
+        {% endfor %}
+    </div>
+
+    <section class="library-panel">
+        <h3>Algoritmi utilizați în proiect</h3>
+        <div class="library-algorithms">
+            {% for algorithm in selected_library.algorithms %}
+                <div class="algorithm-card">
+                    <h4>{{ algorithm.name }}</h4>
+                    <p><strong>Categorie:</strong> {{ algorithm.category }}</p>
+                    <p><strong>Operații:</strong> {{ algorithm.operations }}</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <h3>Concluzii și observații</h3>
+        <div class="info-box">
+            {% for item in selected_library.analysis %}
+                <p>{{ item }}</p>
+            {% endfor %}
+        </div>
+
+        <h3>Puncte forte observate</h3>
+        <div class="info-box">
+            {% for item in selected_library.strengths %}
+                <p>• {{ item }}</p>
+            {% endfor %}
+        </div>
+
+        {% if selected_library.important_note %}
+            <h3>Observație importantă</h3>
+            <div class="info-box">
+                <p>{{ selected_library.important_note }}</p>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

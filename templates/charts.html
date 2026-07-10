@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Grafice benchmark</h2>
+
+    <form method="get" class="results-filters">
+        <input type="hidden" name="experiment_id" value="{{ current_experiment_id }}">
+
+        <select name="input_file_size">
+            {% for input_file_size in input_file_size_options %}
+                <option value="{{ input_file_size }}" {% if selected_input_file_size == input_file_size|string %}selected{% endif %}>{{ input_file_size }} bytes</option>
+            {% endfor %}
+        </select>
+
+        <select name="metric">
+            <option value="time" {% if selected_metric == "time" %}selected{% endif %}>Timp</option>
+            <option value="memory" {% if selected_metric == "memory" %}selected{% endif %}>Memorie</option>
+            <option value="throughput" {% if selected_metric == "throughput" %}selected{% endif %}>Throughput</option>
+        </select>
+
+        <button type="submit">Aplică filtrele</button>
+    </form>
+
+    {% if chart_sections %}
+        <div class="charts-page-sections">
+            {% for section in chart_sections %}
+                <div class="single-chart-card">
+                    <div class="single-chart-header">
+                        <h3>{{ section.title }}</h3>
+                        <span>{{ section.unit }}</span>
+                    </div>
+
+                    <div class="single-bar-chart">
+                        {% for row in section.rows %}
+                            <div class="single-bar-row">
+                                <div class="single-bar-labels">
+                                    <span class="single-bar-library">{{ row.library }}</span>
+                                    <span class="single-bar-detail">{{ row.algorithm }}</span>
+                                </div>
+
+                                <div class="single-bar-track">
+                                    <div class="single-bar-fill" style="width: {{ row.bar_percent }}%;"></div>
+                                </div>
+
+                                <span class="single-bar-value">{{ row.value_display }} {{ section.unit }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-message">
+            Nu există rezultate pentru selecția curentă.
+        </p>
+    {% endif %}
+{% endblock %}

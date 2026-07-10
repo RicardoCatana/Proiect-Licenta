@@ -1,0 +1,13 @@
+.venv/
+venv/
+.idea/
+__pycache__/
+*.pyc
+.env
+
+
+*.enc
+*.dec
+data/encrypted/
+data/input/fisier_64mb.txt
+data/input/fisier_128mb.txt

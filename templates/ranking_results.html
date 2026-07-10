@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Clasament benchmark</h2>
+    <p class="page-description">
+        Această pagină sintetizează rezultatele medii ale experimentului selectat și ordonează
+        librăriile în funcție de timpul mediu de execuție. Clasamentul general este realizat pe
+        baza aparițiilor pe locurile 1, 2, 3 și 4 în cadrul testelor afișate mai jos.
+    </p>
+
+    {% if ranking_sections %}
+        <h3>Clasament general</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Librărie</th>
+                        <th>Locuri 1</th>
+                        <th>Locuri 2</th>
+                        <th>Locuri 3</th>
+                        <th>Locuri 4</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in general_ranking %}
+                    <tr>
+                        <td>{{ row.library }}</td>
+                        <td>{{ row.first_places }}</td>
+                        <td>{{ row.second_places }}</td>
+                        <td>{{ row.third_places }}</td>
+                        <td>{{ row.fourth_places }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% for section in ranking_sections %}
+            <h3>{{ section.title }}</h3>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Dimensiune fișier (bytes)</th>
+                            <th>Loc 1</th>
+                            <th>Loc 2</th>
+                            <th>Loc 3</th>
+                            <th>Loc 4</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in section.rows %}
+                        <tr>
+                            <td>{{ row.input_file_size }}</td>
+                            {% for result in row.ranked_libraries[:4] %}
+                            <td>
+                                <strong>{{ result.library }}</strong><br>
+                                {{ result.algorithm }}<br>
+                                {{ result.mean_time_ms }} ms
+                            </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="empty-message">
+            Nu există suficiente rezultate pentru generarea clasamentului.
+        </p>
+    {% endif %}
+{% endblock %}

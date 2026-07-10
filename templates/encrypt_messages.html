@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Criptare și decriptare mesaje</h2>
+    <p class="page-description">
+        Această pagină este dedicată lucrului direct cu mesaje text. În implementarea actuală,
+        aplicația folosește librăria <strong>cryptography</strong> și algoritmul
+        <strong>AES-256-CBC</strong> pentru a realiza criptarea și decriptarea. Cheia simetrică
+        este introdusă în format Base64, iar IV-ul necesar criptării este generat automat și
+        inclus în textul criptat rezultat.
+    </p>
+
+    <div class="library-algorithms">
+        <section class="algorithm-card">
+            <h3>Cheie de lucru</h3>
+
+            <form method="post" class="run-form aes-form">
+                {% if current_experiment_id %}
+                    <input type="hidden" name="experiment_id" value="{{ current_experiment_id }}">
+                {% endif %}
+
+                <div class="aes-field">
+                    <label for="symmetric_key_b64"><strong>Cheie simetrică în Base64</strong></label>
+                    <input
+                        type="text"
+                        id="symmetric_key_b64"
+                        name="symmetric_key_b64"
+                        value="{{ symmetric_key_b64 }}"
+                        placeholder="Poți introduce o cheie existentă sau o poți genera automat."
+                    >
+                </div>
+
+                {% if encrypt_error and not message %}
+                    <p class="form-error">{{ encrypt_error }}</p>
+                {% endif %}
+
+                <div class="aes-actions">
+                    <button type="submit" name="action" value="generate_key">Generează cheie</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <div class="library-algorithms">
+        <section class="algorithm-card">
+            <h3>Criptare mesaj</h3>
+
+            <form method="post" class="run-form aes-form">
+                {% if current_experiment_id %}
+                    <input type="hidden" name="experiment_id" value="{{ current_experiment_id }}">
+                {% endif %}
+                <input type="hidden" name="symmetric_key_b64" value="{{ symmetric_key_b64 }}">
+
+                <div class="aes-field">
+                    <label for="message"><strong>Mesaj de criptat</strong></label>
+                    <textarea id="message" name="message" rows="8">{{ message }}</textarea>
+                </div>
+
+                {% if encrypt_error and message %}
+                    <p class="form-error">{{ encrypt_error }}</p>
+                {% endif %}
+
+                <div class="aes-actions">
+                    <button type="submit" name="action" value="encrypt">Criptează</button>
+                </div>
+
+                <div class="aes-field">
+                    <label for="ciphertext_b64"><strong>Text criptat în Base64</strong></label>
+                    <textarea id="ciphertext_b64" rows="8" readonly>{{ ciphertext_b64 }}</textarea>
+                </div>
+
+                {% if iv_note %}
+                    <p class="page-description compact-description">{{ iv_note }}</p>
+                {% endif %}
+            </form>
+        </section>
+
+        <section class="algorithm-card">
+            <h3>Decriptare mesaj</h3>
+
+            <form method="post" class="run-form aes-form">
+                {% if current_experiment_id %}
+                    <input type="hidden" name="experiment_id" value="{{ current_experiment_id }}">
+                {% endif %}
+                <textarea name="message" class="hidden-form-field">{{ message }}</textarea>
+                <input type="hidden" name="ciphertext_b64" value="{{ ciphertext_b64 }}">
+                <input type="hidden" name="iv_note" value="{{ iv_note }}">
+                <input type="hidden" name="symmetric_key_b64" value="{{ symmetric_key_b64 }}">
+
+                <div class="aes-field">
+                    <label for="decrypt_ciphertext"><strong>Text criptat în Base64</strong></label>
+                    <textarea id="decrypt_ciphertext" name="decrypt_ciphertext" rows="8">{{ decrypt_ciphertext }}</textarea>
+                </div>
+
+                <div class="aes-field">
+                    <label for="decrypt_key_b64"><strong>Cheie simetrică în Base64</strong></label>
+                    <input type="text" id="decrypt_key_b64" name="decrypt_key_b64" value="{{ decrypt_key_b64 }}">
+                </div>
+
+                {% if decrypt_error %}
+                    <p class="form-error">{{ decrypt_error }}</p>
+                {% endif %}
+
+                <div class="aes-actions">
+                    <button type="submit" name="action" value="decrypt">Decriptează</button>
+                </div>
+
+                <div class="aes-field">
+                    <label for="plaintext"><strong>Mesaj decriptat</strong></label>
+                    <textarea id="plaintext" rows="8" readonly>{{ plaintext }}</textarea>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <section class="usage-guide">
+        <h3>Cum se utilizează pagina</h3>
+
+        <div class="usage-columns">
+            <div class="usage-card">
+                <h4>Pentru criptare</h4>
+                <p>
+                    Mai întâi se generează automat o cheie sau se introduce manual o cheie simetrică
+                    validă în format Base64. După aceea, în zona „Criptare mesaj” se introduce textul
+                    dorit și se apasă butonul de criptare.
+                </p>
+                <p>
+                    Rezultatul este afișat în câmpul „Text criptat în Base64”. Acest rezultat poate fi
+                    copiat și utilizat ulterior pentru operația de decriptare.
+                </p>
+            </div>
+
+            <div class="usage-card">
+                <h4>Pentru decriptare</h4>
+                <p>
+                    În zona „Decriptare mesaj” se introduce textul criptat în Base64 și cheia simetrică
+                    în Base64 utilizată la criptare. După apăsarea butonului de decriptare, aplicația
+                    va încerca să reconstruiască mesajul inițial.
+                </p>
+                <p>
+                    Dacă textul criptat este corect și cheia corespunde, mesajul decriptat va fi afișat
+                    în câmpul final. În caz contrar, va apărea un mesaj de eroare.
+                </p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

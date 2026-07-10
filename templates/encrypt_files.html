@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Criptare și decriptare fișiere</h2>
+    <p class="page-description">
+        Această pagină este destinată prelucrării fișierelor. Pentru această funcționalitate,
+        aplicația folosește o schemă de criptare hibridă bazată pe librăria
+        <strong>cryptography</strong>. Fișierul propriu-zis este criptat cu
+        <strong>AES-256-CBC</strong>, iar cheia AES este protejată separat printr-un mecanism
+        <strong>RSA</strong>, astfel încât procesul de decriptare să poată fi realizat ulterior
+        doar pe baza fișierelor necesare.
+    </p>
+
+    <div class="library-algorithms">
+        <section class="algorithm-card">
+            <h3>Criptare fișier</h3>
+
+            <form method="post" action="{{ url_for('encrypt_files_action') }}" enctype="multipart/form-data"
+                  class="run-form aes-form">
+
+                <div class="aes-field">
+                    <label for="file"><strong>Fișier de criptat</strong></label>
+                    <input type="file" id="file" name="file" required>
+                </div>
+
+                {% if encrypt_error %}
+                    <p class="form-error">{{ encrypt_error }}</p>
+                {% endif %}
+
+                <div class="aes-actions">
+                    <button type="submit">Criptează și descarcă arhiva</button>
+                </div>
+            </form>
+
+            <div class="info-box nested-info-box">
+                <p><strong>Arhiva generată conține:</strong></p>
+                <ul class="page-list">
+                    <li><code>nume_fisier.ext.enc</code> pentru fișierul criptat cu AES;</li>
+                    <li><code>nume_fisier.ext.encrypted_key.bin</code> cu cheia AES criptată RSA;</li>
+                    <li><code>nume_fisier.ext.private_key.pem</code> pentru decriptare.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="algorithm-card">
+            <h3>Decriptare fișier</h3>
+
+            <form method="post" action="{{ url_for('decrypt_files_action') }}" enctype="multipart/form-data"
+                  class="run-form aes-form">
+                {% if current_experiment_id %}
+                    <input type="hidden" name="experiment_id" value="{{ current_experiment_id }}">
+                {% endif %}
+
+                <div class="aes-field">
+                    <label for="enc_file"><strong>Fișier criptat</strong></label>
+                    <input type="file" id="enc_file" name="enc_file" required>
+                </div>
+
+                <div class="aes-field">
+                    <label for="encrypted_key_file"><strong>Cheia AES criptată</strong></label>
+                    <input type="file" id="encrypted_key_file" name="encrypted_key_file" required>
+                </div>
+
+                <div class="aes-field">
+                    <label for="private_key_file"><strong>Cheia privată RSA</strong></label>
+                    <input type="file" id="private_key_file" name="private_key_file" required>
+                </div>
+
+                {% if decrypt_error %}
+                    <p class="form-error">{{ decrypt_error }}</p>
+                {% endif %}
+
+                <div class="aes-actions">
+                    <button type="submit">Decriptează și descarcă fișierul</button>
+                </div>
+            </form>
+        </section>
+    </div>
+
+    <section class="usage-guide">
+        <h3>Cum se utilizează pagina</h3>
+
+        <div class="usage-columns">
+            <div class="usage-card">
+                <h4>Pentru criptare</h4>
+                <p>
+                    Se selectează fișierul dorit din calculator și se apasă butonul de criptare.
+                    Aplicația va procesa fișierul și va genera o arhivă care conține atât fișierul
+                    criptat, cât și elementele necesare pentru decriptarea ulterioară.
+                </p>
+                <p>
+                    Este important ca arhiva rezultată să fie păstrată cu grijă, deoarece conține
+                    cheia privată și cheia AES criptată, necesare refacerii fișierului original.
+                </p>
+            </div>
+
+            <div class="usage-card">
+                <h4>Pentru decriptare</h4>
+                <p>
+                    Pentru a recupera fișierul inițial, trebuie încărcate cele trei componente cerute:
+                    fișierul criptat, cheia AES criptată și cheia privată RSA. După apăsarea butonului
+                    de decriptare, aplicația încearcă refacerea conținutului original.
+                </p>
+                <p>
+                    Dacă toate fișierele încărcate corespund între ele, rezultatul va fi fișierul
+                    decriptat. Dacă una dintre componente nu este corectă, procesul nu va putea fi
+                    finalizat și va fi afișată o eroare.
+                </p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

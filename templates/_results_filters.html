@@ -1,0 +1,39 @@
+<form method="get" class="results-filters">
+    <input type="hidden" name="experiment_id" value="{{ current_experiment_id }}">
+
+    <select name="library">
+        <option value="">Toate librăriile</option>
+        {% for library in filter_options.libraries %}
+            <option value="{{ library }}" {% if selected_filters.library == library %}selected{% endif %}>{{ library }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="algorithm">
+        <!-- Value="" nu avem filtre selectate -->
+        <option value="">Toți algoritmii</option>
+        {% for algorithm in filter_options.algorithms %}
+        <!--Daca avem valoare, va fi trimisa in url -->
+            <option value="{{ algorithm }}" {% if selected_filters.algorithm == algorithm %}selected{% endif %}>{{ algorithm }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="operation">
+        <option value="">Toate operațiile</option>
+        {% for operation in filter_options.operations %}
+            <option value="{{ operation }}" {% if selected_filters.operation == operation %}selected{% endif %}>{{ operation }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="input_file_size">
+        <option value="">Toate dimensiunile</option>
+        {% for input_file_size in filter_options.input_file_sizes %}
+            <option value="{{ input_file_size }}" {% if selected_filters.input_file_size == input_file_size|string %}selected{% endif %}>{{ input_file_size }} bytes</option>
+        {% endfor %}
+    </select>
+
+    <button type="submit">Aplică filtrele</button>
+
+    {% if has_active_filters %}
+        <a href="{{ url_for(reset_endpoint, experiment_id=current_experiment_id) }}" class="reset-link">Resetează filtrele</a>
+    {% endif %}
+</form>

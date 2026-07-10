@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <h2>Stabilitatea rezultatelor</h2>
+    <p class="page-description">
+        Această pagină evidențiază variația timpilor de execuție pentru experimentul selectat.
+        Spre deosebire de pagina de rezultate medii, aici accentul cade pe cât de constante sau
+        cât de fluctuante au fost rulările pentru fiecare combinație analizată.
+    </p>
+
+    <div class="info-box">
+        <p><strong>Fișier test</strong> arată fișierul de intrare folosit în test.</p>
+        <p><strong>Dimensiune fișier (bytes)</strong> arată mărimea fișierului procesat în test.</p>
+        <p><strong>Mediană timp (ms)</strong> reprezintă valoarea centrală a timpilor de execuție și este utilă când există diferențe mari între rulări.</p>
+        <p><strong>Deviație standard (ms)</strong> arată cât de mult se abat valorile față de comportamentul general; valori mai mici indică rezultate mai apropiate între ele.</p>
+        <p><strong>Minim (ms)</strong> și <strong>Maxim (ms)</strong> reprezintă cel mai mic, respectiv cel mai mare timp măsurat.</p>
+        <p><strong>CV timp (%)</strong> este coeficientul de variație al timpului; cu cât valoarea este mai mică, cu atât rezultatele sunt mai stabile.</p>
+    </div>
+
+    {% set reset_endpoint = 'stability_results' %}
+    {% include "_results_filters.html" %}
+
+    {% if results %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Librărie</th>
+                        <th>Categorie</th>
+                        <th>Algoritm</th>
+                        <th>Operație</th>
+                        <th>Fișier test</th>
+                        <th>Dimensiune fișier (bytes)</th>
+                        <th>Mediană timp (ms)</th>
+                        <th>Deviație standard (ms)</th>
+                        <th>Minim (ms)</th>
+                        <th>Maxim (ms)</th>
+                        <th>CV timp (%)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                    <tr>
+                        <td>{{ row.library }}</td>
+                        <td>{{ row.category }}</td>
+                        <td>{{ row.algorithm }}</td>
+                        <td>{{ row.operation }}</td>
+                        <td>{{ row.input_file_name }}</td>
+                        <td>{{ row.input_file_size }}</td>
+                        <td>{{ row.median_time_ms }}</td>
+                        <td>{{ row.stddev_time_ms }}</td>
+                        <td>{{ row.min_time_ms }}</td>
+                        <td>{{ row.max_time_ms }}</td>
+                        <td>{{ row.cv_time_percent }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty-message">
+            Nu există rezultate pentru filtrele selectate.
+        </p>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ page_title }} - CryptoLab</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <h1>Evaluarea performanțelor algoritmilor criptografici folosind biblioteci open-source
+</h1>
+        </div>
+    </header>
+
+    <nav class="site-nav">
+        <div class="container nav-links">
+            <a href="{% if current_experiment_id %}{{ url_for('home', experiment_id=current_experiment_id) }}{% else %}{{ url_for('home') }}{% endif %}"
+               class="{% if active_page == 'home' %}active{% endif %}">
+                Pagina principală
+            </a>
+
+            <a href="{% if current_experiment_id %}{{ url_for('libraries', experiment_id=current_experiment_id) }}{% else %}{{ url_for('libraries') }}{% endif %}"
+               class="{% if active_page == 'libraries' %}active{% endif %}">
+                Biblioteci
+            </a>
+
+            <a href="{% if current_experiment_id %}{{ url_for('average_results', experiment_id=current_experiment_id) }}{% else %}{{ url_for('average_results') }}{% endif %}"
+               class="{% if active_page == 'average' %}active{% endif %}">
+                Rezultate medii
+            </a>
+
+            <a href="{% if current_experiment_id %}{{ url_for('charts', experiment_id=current_experiment_id) }}{% else %}{{ url_for('charts') }}{% endif %}"
+               class="{% if active_page == 'charts' %}active{% endif %}">
+                Grafice
+            </a>
+
+            <a href="{% if current_experiment_id %}{{ url_for('ranking_results', experiment_id=current_experiment_id) }}{% else %}{{ url_for('ranking_results') }}{% endif %}"
+               class="{% if active_page == 'ranking' %}active{% endif %}">
+                Clasament
+            </a>
+
+            <a href="{% if current_experiment_id %}{{ url_for('stability_results', experiment_id=current_experiment_id) }}{% else %}{{ url_for('stability_results') }}{% endif %}"
+               class="{% if active_page == 'stability' %}active{% endif %}">
+                Stabilitatea rezultatelor
+            </a>
+
+            <a href="{% if current_experiment_id %}{{ url_for('encrypt_messages', experiment_id=current_experiment_id) }}{% else %}{{ url_for('encrypt_messages') }}{% endif %}"
+               class="{% if active_page == 'encrypt_messages' %}active{% endif %}">
+                Criptare mesaje
+            </a>
+
+            <a href="{% if current_experiment_id %}{{ url_for('encrypt_files', experiment_id=current_experiment_id) }}{% else %}{{ url_for('encrypt_files') }}{% endif %}"
+               class="{% if active_page == 'encrypt_files' %}active{% endif %}">
+                Criptare fișiere
+            </a>
+        </div>
+    </nav>
+
+    <main class="page-content">
+        <div class="container">
+            <div class="content-card">
+                {% if experiments and experiments|length > 1 %}
+                    <form method="get" class="experiment-selector">
+                        <label for="experiment_id"><strong>Experiment selectat:</strong></label>
+                        <select name="experiment_id" id="experiment_id" onchange="this.form.submit()">
+                            {% for experiment in experiments %}
+                                <option value="{{ experiment.id }}"
+                                    {% if current_experiment_id == experiment.id %}selected{% endif %}>
+                                    Experiment {{ experiment.id }} - {{ experiment.environment.benchmark_config.input_selection_label if experiment.environment and experiment.environment.benchmark_config else experiment.input_selection }} - {{ experiment.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                </option>
+                            {% endfor %}
+                        </select>
+
+                        {% if active_page == 'libraries' and selected_library_key is defined %}
+                            <input type="hidden" name="library" value="{{ selected_library_key }}">
+                        {% endif %}
+
+                        {% if active_page in ['average', 'stability'] and selected_filters is defined %}
+                            {% for key, value in selected_filters.items() %}
+                                {% if value %}
+                                    <input type="hidden" name="{{ key }}" value="{{ value }}">
+                                {% endif %}
+                            {% endfor %}
+                        {% endif %}
+
+                        {% if active_page == 'charts' %}
+                            <input type="hidden" name="input_file_size" value="{{ selected_input_file_size }}">
+                            <input type="hidden" name="metric" value="{{ selected_metric }}">
+                        {% endif %}
+                    </form>
+                {% endif %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </main>
+</body>
+</html>
